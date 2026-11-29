@@ -1,0 +1,446 @@
+/* =========================================
+   【フォント読み込み設定】
+   ========================================= */
+@font-face {
+    font-family: 'YDW bananaslip plus plus';
+    src: url('YDWbananaslipplus.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* =========================================
+   【基本カラー・サイズ基準設定】
+   ========================================= */
+:root {
+    --bg-pink: #FE538A;
+    --card-bg: #ffd6e3;
+    --badge-pink: #ff5588;
+    --text-dark: #5A3658;
+
+    --container-width: 40%;
+    /* 16:9ステージ（#stage）を基準とした比率単位（cqw / cqh） */
+    --bubble-gap: 10.8cqh;
+    --font-msg: 3.0cqw;
+    --badge-size: 2.8cqw;
+}
+
+/* 全体の余白リセットとフォント統一 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "YDW bananaslip plus plus", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+}
+
+/* =========================================
+   【外枠と 16:9 メインステージの設定】
+   ========================================= */
+body {
+    width: 100vw;
+    height: 100vh;
+    background-color: #1a0d13;
+    /* 16:9以外の余白部分の色（黒にする場合は #000） */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+#stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    /* どの端末でも画面内に収まる最大の 16:9 サイズを維持 */
+    width: min(100vw, 177.78vh);
+    height: min(100vh, 56.25vw);
+    container-type: size;
+
+    background-color: var(--bg-pink);
+    /* ▼ 立ち絵の設定（16:9枠の基準で配置） ▼ */
+    background-image: url('character.png');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: auto 95%;
+
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    padding: 4cqh 3cqw;
+}
+
+/* =========================================
+   【左側：吹き出しエリアの設定】
+   ========================================= */
+.chat-container {
+    margin-top: 8cqh;
+    width: var(--container-width);
+    height: 100%;
+    position: relative;
+}
+
+/* 吹き出し1つ分のデザイン */
+.chat-bubble {
+    position: absolute;
+    left: 0;
+    top: calc(50% - (100% / 4.6 * 1.5) - var(--bubble-gap));
+    width: 100%;
+    aspect-ratio: 4.6 / 1;
+
+    background-color: var(--card-bg);
+    color: var(--text-dark);
+    padding: 0 2.2cqw;
+    border-radius: 1.2cqw;
+    display: flex;
+    align-items: center;
+    gap: 1.2cqw;
+    box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.06);
+
+    --slot: 0;
+    --enter-duration: 1s;
+    transform: translateY(calc(var(--slot) * (100% + var(--bubble-gap))));
+    transition:
+        transform var(--enter-duration) cubic-bezier(0.12, 1, 0.25, 1),
+        opacity 0.25s ease-out;
+}
+
+/* 通常の出現待機位置（左真横の場外から高速→低速で飛び込む） */
+.chat-bubble.is-entering {
+    transition: none !important;
+    opacity: 0;
+    transform: translate(-130%, 0) !important;
+}
+
+/* 9番の「ない」「ない」「ないね」用（低速ゾーン開始位置から滑り込む） */
+.chat-bubble.is-entering-slow {
+    transition: none !important;
+    opacity: 1;
+    transform: translate(-12%, 0) !important;
+}
+
+/* 3つ目より前は透明にして退場 */
+.chat-bubble.is-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* JS未動作時のフォールバック配置 */
+.chat-bubble:nth-child(1) {
+    transform: translateY(0);
+}
+
+.chat-bubble:nth-child(2) {
+    transform: translateY(calc(100% + var(--bubble-gap)));
+}
+
+.chat-bubble:nth-child(3) {
+    transform: translateY(calc((100% + var(--bubble-gap)) * 2));
+}
+
+.chat-bubble:nth-child(n+4) {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc((100% + var(--bubble-gap)) * 3));
+}
+
+/* 左端のうねりバッジ */
+.badge {
+    width: var(--badge-size);
+    height: var(--badge-size);
+    font-size: calc(var(--badge-size) * 0.48);
+    background-color: var(--badge-pink);
+    color: var(--card-bg);
+    font-weight: 400;
+    font-family: "DIN Alternate", "Arial Narrow", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    clip-path: polygon(97% 51%, 97% 55%, 98% 59%, 98% 65%, 100% 71%, 98% 77%, 96% 83%, 92% 87%, 88% 91%, 83% 94%,
+            77% 96%, 73% 99%, 67% 100%, 61% 100%, 56% 100%, 50% 99%, 44% 99%, 39% 99%, 33% 97%, 27% 97%,
+            23% 96%, 18% 93%, 15% 88%, 12% 83%, 11% 78%, 11% 72%, 11% 67%, 11% 62%, 9% 58%, 9% 54%,
+            8% 51%, 6% 45%, 4% 41%, 2% 35%, 0% 29%, 0% 22%, 2% 17%, 6% 12%, 11% 7%, 15% 4%,
+            21% 3%, 27% 1%, 33% 0%, 39% 0%, 44% 0%, 50% 0%, 56% 1%, 61% 1%, 67% 3%, 71% 4%,
+            76% 6%, 80% 9%, 85% 13%, 88% 17%, 91% 22%, 94% 26%, 94% 30%, 96% 36%, 96% 41%, 96% 45%);
+}
+
+/* 吹き出しの中のセリフ文字（改行なし・最大サイズ） */
+.message-text {
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    padding-right: 0;
+    font-size: var(--font-msg);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+}
+
+/* =========================================
+   【右側：ステータス＆ローディングバーの設定】
+   ========================================= */
+.status-container {
+    width: 25%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+/* 栄養成分表ボックス */
+.nutrition-box {
+    width: 100%;
+    color: var(--text-dark);
+    font-size: 2.50cqw;
+    font-weight: 400;
+    position: relative;
+    padding-bottom: 1.2cqh;
+}
+
+/* 下のライン（声量の下・中央から0.5秒で展開） */
+.nutrition-box::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 0.22cqh;
+    min-height: 1.5px;
+    background-color: var(--text-dark);
+    transform: scaleX(0);
+    transform-origin: center;
+    animation: expandLineCenter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ヘッダー（右から低速スライドイン） */
+.nutrition-header {
+    text-align: right;
+    border-bottom: none;
+    padding-bottom: 0.7cqh;
+    margin-bottom: 1.1cqh;
+    font-size: 1.55cqw;
+    position: relative;
+    opacity: 0;
+    animation: slideInNutritionRight 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+/* 上のライン（ヘッダーの下・中央から0.5秒で展開） */
+.nutrition-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 0.22cqh;
+    min-height: 1.5px;
+    background-color: var(--text-dark);
+    transform: scaleX(0);
+    transform-origin: center;
+    animation: expandLineCenter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 栄養成分の各行（0.5秒でポップアップ出現） */
+.nutrition-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8cqw;
+    padding: 0.35cqh 0;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    transform-origin: center;
+    animation: popUpNutritionRow 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.nutrition-row:nth-child(2) {
+    animation-delay: 0.05s;
+}
+
+.nutrition-row:nth-child(3) {
+    animation-delay: 0.10s;
+}
+
+.nutrition-row:nth-child(4) {
+    animation-delay: 0.15s;
+}
+
+.nutrition-row:nth-child(5) {
+    animation-delay: 0.20s;
+}
+
+.nutrition-row:nth-child(6) {
+    animation-delay: 0.25s;
+}
+
+/* 中央展開のラインアニメーション */
+@keyframes expandLineCenter {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* ヘッダーの右からの低速スライドイン */
+@keyframes slideInNutritionRight {
+    from {
+        opacity: 0;
+        transform: translateX(12%);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* 各行のポップアップアニメーション */
+@keyframes popUpNutritionRow {
+    0% {
+        opacity: 0;
+        transform: scale(0.75) translateY(0.8cqh);
+    }
+
+    70% {
+        opacity: 1;
+        transform: scale(1.04) translateY(-0.1cqh);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* =========================================
+   【右下のローディングバー全体】
+   ========================================= */
+.loading-area {
+    width: 100%;
+    color: var(--text-dark);
+    position: relative;
+    padding-bottom: 1.5cqh;
+    /* 一番下のラインの下にバーコードが入る分の余白を確保 */
+    margin-top: 20cqh;
+}
+
+/* ローディングバーの下のライン */
+.loading-area::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 0.22cqh;
+    min-height: 1.5px;
+    background-color: var(--text-dark);
+    transform: scaleX(0);
+    transform-origin: center;
+    animation: expandLineCenter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 「93%...」の数字部分 */
+.loading-percent {
+    font-size: 2.2cqw;
+    font-weight: 800;
+    margin-bottom: 0.8cqh;
+    padding-left: 0.6cqw;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: baseline;
+}
+
+/* 3つのドット（「強めの黒 → 弱めの黒 → 透明」を順番にループ） */
+.loading-dots {
+    display: inline-flex;
+    margin-left: 0.15cqw;
+}
+
+.loading-dots span {
+    display: inline-block;
+    color: var(--text-dark);
+    animation: dotCycle 0.9s infinite steps(1, end);
+}
+
+.loading-dots span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.loading-dots span:nth-child(2) {
+    animation-delay: -0.6s;
+}
+
+.loading-dots span:nth-child(3) {
+    animation-delay: -0.3s;
+}
+
+@keyframes dotCycle {
+    0% {
+        opacity: 1;
+    }
+
+    33.33% {
+        opacity: 0.35;
+    }
+
+    66.66% {
+        opacity: 0;
+    }
+}
+
+/* バーの外枠 */
+.progress-track {
+    width: 100%;
+    height: 4.5cqh;
+    border: 0.25cqw solid var(--text-dark);
+    border-radius: 999px;
+    padding: 0.38cqh;
+    background-color: transparent;
+}
+
+/* バーの中身（ゲージ） */
+.progress-fill {
+    width: 3%;
+    height: 100%;
+    background-color: var(--text-dark);
+    border-radius: 999px;
+    transition: none;
+}
+
+barcode-area {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+    /* 右寄せにしたい場合は flex-end に変更 */
+    align-items: flex-end;
+    margin-top: -1.5cqh;
+    /* ラインとの距離を微調整（離したい場合は 0 や +1cqh に） */
+    opacity: 0;
+    animation: popUpBarcode 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s forwards;
+}
+
+.barcode-area img {
+    width: 80%;
+    margin-left: 10cqh;
+    align-items: flex-end;
+    /* バーコードの横幅（大きくしたい場合は 95%〜100% に変更） */
+    height: auto;
+    /* max-height: 9cqh; */
+    /* 縦にはみ出さない上限高さ */
+    object-fit: contain;
+    display: block;
+}
+
+@keyframes popUpBarcode {
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(0.6cqh);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
