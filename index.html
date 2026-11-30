@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>ラプラスショコラ</title>
+    <!-- ★追加：画像のような丸みのあるフォントを読み込む -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet">
+    <!-- ▼ デザイン担当のCSSファイルを読み込む -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="stage">
+        <!-- =========================================
+       左側：吹き出し（チャットログ）が表示される枠
+       ※中身は script.js から自動で追加されます
+       ========================================= -->
+        <div class="chat-container" id="chatContainer"></div>
+
+        <!-- =========================================
+       右側：ステータス表＆ローディングバーの枠
+       ========================================= -->
+        <div class="status-container">
+
+            <!-- 右上：栄養成分表風パネル -->
+            <div class="nutrition-box">
+                <div class="nutrition-header">栄養成分（1曲当たり）</div>
+                <!-- id="kcal" の部分は JS で数値が自動変化します -->
+                <div class="nutrition-row"><span>・エネルギー</span><span id="kcal">10 kcal</span></div>
+                <div class="nutrition-row"><span>・糖質</span><span id="sugar">32 GB</span></div>
+                <div class="nutrition-row"><span>・食塩相当量</span><span id="salt">0 bit</span></div>
+                <div class="nutrition-row"><span>・BPM</span><span>130 Ls</span></div>
+                <div class="nutrition-row"><span>・声量</span><span id="volume">0 dB</span></div>
+            </div>
+
+            <!-- 右下：ローディングバー -->
+            <div class="loading-area">
+                <div class="gauge-top-icons">
+                    <div class="circle-rect-icon">
+                        <span class="inner-rect"></span>
+                    </div>
+                    <img src="qr.png" alt="QR Code" class="qr-icon">
+                </div>
+                <!-- パーセント表示（JSで自動変化） -->
+                <div class="loading-percent">
+                    <span id="percentNum">3</span>%<span
+                        class="loading-dots"><span>.</span><span>.</span><span>.</span></span>
+                </div>
+                <!-- バーの外枠 -->
+                <div class="progress-track">
+                    <!-- バーの中身（JSで横幅が伸びる） -->
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="barcode-area">
+                <img src="code1.svg" alt="barcode">
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ▼ 動き担当のJavaScriptファイルを読み込む（必ずbodyの最後に書く） -->
+    <script src="script.js"></script>
+</body>
+
+</html>
